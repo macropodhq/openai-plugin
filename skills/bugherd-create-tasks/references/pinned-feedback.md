@@ -10,8 +10,8 @@ The pinning procedure is the `instructions` field from `get_pin_script`. Follow 
 |---|---|---|
 | You can run code: the capture script, or a browser you drive, and you finish `screenshot_upload.instructions` | Accurate | Your screenshot, exactly matching the pin. Set `screenshot` to `upload`. `pin_quality` is `pinned_awaiting_upload` until that upload finishes |
 | You can run JavaScript, but you can't upload images, and the page is public | Accurate | BugHerd takes one about 2 minutes later. Leave `screenshot` as `auto` |
-| Login form, and you can open a Chrome window | After the user signs in. Prefer to copy the cookies into headless Chrome and finish there | Your screenshot of the signed-in page |
-| HTTP basic auth, and you can open a Chrome window | In that same window, after the user uses Chrome's dialog | Your screenshot from that window. The sign-in does not transfer to headless Chrome |
+| Login form, and you can open a Chrome window | In that window, after the user signs in. Do not copy the session into another browser | Your screenshot from that window |
+| HTTP basic auth, and you can open a Chrome window | In that same window, after the user uses Chrome's dialog | Your screenshot from that window |
 | Login form or basic auth, and you cannot open a window | Stop. Do not create tasks, unless they asked for feedback on the login form | None |
 | Several elements measured together with `measureAll` | Accurate, without scrolling | Only for elements already on screen, and only when you cannot upload your own |
 | Last resort: you cannot run code at all, or a browser failed to install or launch | Pin at the centre of the element `element_selector` matches. Needs `no_browser_reason` | None. Tell the user |
@@ -52,8 +52,8 @@ Use a browser profile that does not have the extension. If the window is one the
 
 Do not ask for a password in the chat.
 
-- **Login form.** If you can open a Chrome window, ask once whether to continue. The user signs in there. Then prefer headless Chrome: copy the cookies, close the window, and finish in headless Chrome. If you cannot move the session into headless Chrome, finish in the sign-in window. If you cannot open a window, say you cannot reach the page, and do not create tasks on the login form unless they asked for feedback on that form.
-- **HTTP basic auth.** A 401, or Chrome's own username dialog. If you can open a Chrome window, ask once. The user signs in with that dialog. Stay in that window to measure, screenshot, and upload. Those credentials are not cookies, so closing the window drops the sign-in. If you cannot open a window, say the page is behind basic auth and stop.
+- **Login form.** If you can open a Chrome window, ask once whether to continue. The user signs in there. Place the pin in that same window: measure, screenshot, and upload there. Do not copy session cookies into another browser. If you cannot open a window, say you cannot reach the page, and do not create tasks on the login form unless they asked for feedback on that form.
+- **HTTP basic auth.** A 401, or Chrome's own username dialog. If you can open a Chrome window, ask once. The user signs in with that dialog. Stay in that window to measure, screenshot, and upload. Closing the window drops the sign-in. If you cannot open a window, say the page is behind basic auth and stop.
 
 Confirm the address is the page they named before you measure.
 
