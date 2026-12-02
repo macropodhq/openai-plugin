@@ -6,11 +6,11 @@ Official BugHerd MCP plugin for OpenAI. It connects to BugHerd's hosted MCP serv
 
 | Skill | Helps your agent |
 |---|---|
-| `bugherd-basics` | Find the right project, and understand websites, design assets, members, clients and share links |
-| `bugherd-reading-tasks` | Understand a task: the issue, the page, the element, the screenshot and attachments |
-| `bugherd-creating-feedback` | Create feedback from reviews and checklists, including pinned feedback with screenshots |
-| `bugherd-triage` | Review and organise feedback: statuses, assignees, tags, and flagging what needs a person |
-| `bugherd-fix-with-review` | Take feedback through to a code fix, with you approving each step |
+| `bugherd-projects` | Find the right project, and understand websites, design assets, members, clients and share links |
+| `bugherd-read-tasks` | Understand a task: the issue, the page, the element, the screenshot and attachments |
+| `bugherd-create-tasks` | Create tasks, including pinned feedback with screenshots |
+| `bugherd-triage-tasks` | Review and organise feedback: statuses, assignees, tags, and flagging what needs a person |
+| `bugherd-fix-tasks` | Take a task through to a code fix, with you approving each step |
 | `bugherd-reporting` | Summarise activity for standups and client meetings |
 
 The skills are copied from [macropodhq/bugherd-mcp](https://github.com/macropodhq/bugherd-mcp/tree/main/skills).

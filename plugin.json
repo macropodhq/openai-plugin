@@ -93,7 +93,7 @@
         }
       },
       "publication": {
-        "release_notes": "Pinned screenshots stay pending until the callback. The create response includes the exact POST and PUT, and pin_quality is pinned_awaiting_upload until that PUT succeeds. A 204 from the file upload does not attach the screenshot. If the capture script cannot be downloaded, a public page can use screenshot auto instead."
+        "release_notes": "Skills follow get_pin_script. A screenshot attaches by running the capture script's upload command, or by PUT of the JPEG to the callback. A 204 from the file POST does not attach the screenshot."
       }
     }
   }
