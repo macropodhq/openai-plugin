@@ -1,21 +1,21 @@
-# Pinned feedback
+# Pinned tasks
 
 A pinned task is attached to one element on a page. BugHerd shows the pin on that element in the sidebar, and on the task's screenshot.
 
-Use these steps whenever you can run code. A terminal or sandbox that can run Python or Node counts: install a headless browser (`pip install playwright && python -m playwright install chromium`) and use the capture script that `get_pin_script` links as `capture_script_url`. It does steps 2 to 8 below in one command. Fetching the page with curl is not a substitute.
+The pinning procedure is the `instructions` field from `get_pin_script`. Follow that. This guide is only for the cases those instructions send you here for: a page behind a sign-in, a script that cannot run, no way to run code, `screenshot` set to `auto` or `none`, or any other `pin_quality`.
 
 ## What to expect from each setup
 
 | Your setup | Pin | Screenshot |
 |---|---|---|
-| You can run code: the capture script, or a browser you drive, and you finish `screenshot_upload.instructions` | Accurate | Your screenshot, exactly matching the pin. Set `screenshot` to `upload`. `pin_quality` is `pinned_awaiting_upload` until the PUT callback succeeds |
+| You can run code: the capture script, or a browser you drive, and you finish `screenshot_upload.instructions` | Accurate | Your screenshot, exactly matching the pin. Set `screenshot` to `upload`. `pin_quality` is `pinned_awaiting_upload` until that upload finishes |
 | You can run JavaScript, but you can't upload images, and the page is public | Accurate | BugHerd takes one about 2 minutes later. Leave `screenshot` as `auto` |
 | Login form, and you can open a Chrome window | After the user signs in. Prefer to copy the cookies into headless Chrome and finish there | Your screenshot of the signed-in page |
 | HTTP basic auth, and you can open a Chrome window | In that same window, after the user uses Chrome's dialog | Your screenshot from that window. The sign-in does not transfer to headless Chrome |
 | Login form or basic auth, and you cannot open a window | Stop. Do not create tasks, unless they asked for feedback on the login form | None |
 | Several elements measured together with `measureAll` | Accurate, without scrolling | Only for elements already on screen, and only when you cannot upload your own |
 | Last resort: you cannot run code at all, or a browser failed to install or launch | Pin at the centre of the element `element_selector` matches. Needs `no_browser_reason` | None. Tell the user |
-| No page HTML and no browser session | No pin. Create page feedback with `url` | None. An attached file is not the pin screenshot |
+| No page HTML and no browser session | No pin. Create an unpinned task with `url` | None. An attached file is not the pin screenshot |
 
 BugHerd also can't take its own screenshot when the organisation has screenshots turned off, or when more than an hour has passed since the task was created.
 
@@ -28,7 +28,7 @@ Call `get_pin_script` with the `project_id` once per run, even for many pages. I
 - `snippet`: JavaScript that defines `window.BugHerdMeasure`.
 - `snippet_version`: keep it. Pass it to later `get_pin_script` calls and the snippet is left out when it hasn't changed.
 - `measure_script_url`: the same code as a script URL, if loading a script is easier than evaluating the snippet.
-- `instructions`: the current measuring rules. Follow them if they differ from this guide.
+- `instructions`: the pinning procedure. Follow it. This guide does not replace it.
 
 ### 2. Set the viewport size
 
@@ -88,26 +88,25 @@ Set `screenshot`:
 
 ### 8. Upload the screenshot
 
-With `screenshot: "upload"`, the `create_task` response carries `screenshot_upload`, along with the `expected_width` and `expected_height` of the viewport in CSS pixels (a device-pixel multiple is fine), and an `instructions` string. Follow that string. No extra call is needed to start the upload. The steps are:
+With `screenshot: "upload"`, the `create_task` response carries `screenshot_upload` and an `instructions` string. Follow that string. PUT the JPEG to `callback_url` with `?key=<object_key>`, `Content-Type: image/jpeg`, and the bytes as the body. That request stores the file and attaches it. POST to `callback_url` returns 404. Do not send a form field named `url`.
 
-1. POST the JPEG to `upload_url` as multipart form data, with these fields: `key` set to `object_key`, `AWSAccessKeyId` set to `access_key_id`, `acl`, `policy`, `signature`, `Content-Type` set to `content_type`, and the image bytes in the `file` field. A 204 means the file is stored. It does not attach the screenshot, and `screenshot.status` stays `pending`.
-2. PUT `callback_url` with `Content-Type: application/json` and the body `{ "key": "<object_key>" }`. This attaches the screenshot. POST to `callback_url` returns 404. Do not send a form field named `url`.
+The older two-step upload still attaches a screenshot: POST the JPEG to `upload_url`, then PUT `callback_url` with `{ "key": "<object_key>" }`. A 204 from that POST does not attach it.
 
-If you cannot download the capture script, do these two steps yourself, or set `screenshot` to `auto` on a public page. Do not guess the callback.
+If you cannot run the capture script, do the PUT yourself, or set `screenshot` to `auto` on a public page. Do not guess the callback.
 
 To replace a task's screenshot, measure again and call `update_task` with `capture` and `screenshot: "upload"`. Its response carries a fresh `screenshot_upload` form. Follow its `instructions`. The new image replaces the old one.
 
 ## Many elements on one page
 
-When you can upload a screenshot, measure one element at a time with `measure`, create that task, and upload that viewport before moving to the next element.
+Use the capture script from `get_pin_script`, then one `bulk_create_tasks` call, as its `instructions` describe.
 
-`BugHerdMeasure.measureAll([...])` measures several targets without scrolling. Use it only when you cannot upload screenshots. It returns a packet or `{ error }` for each. Pass each packet as a task's `capture` in `bulk_create_tasks`, and handle the errors separately. BugHerd then photographs only the elements that were already on screen, and only on a public page.
+When you drive the browser yourself and each task needs its own screenshot, measure one element, create that task, and upload that viewport before the next element. `measureAll` does not scroll. Use it only when you cannot upload screenshots. It returns a packet or `{ error }` for each. Pass each packet as a task's `capture` in `bulk_create_tasks`, and handle the errors separately. BugHerd then photographs only the elements that were already on screen, and only on a public page.
 
 ## Moving a pin
 
 Measure the element again and pass the packet as `capture` to `update_task`, with `screenshot: "upload"` so the screenshot matches the new pin. The page URL comes from the capture. Without `screenshot: "upload"` the task keeps its existing screenshot. This needs permission to manage the task.
 
-The same call upgrades a task that was pinned from HTML, or created as page feedback: it gets a measured pin and a screenshot. Prefer that to creating a duplicate task.
+The same call upgrades a task that was pinned from HTML, or created unpinned: it gets a measured pin and a screenshot. Prefer that to creating a duplicate task.
 
 A pin placed from HTML has no screenshot to compare. When the user says it is on the wrong element, ask where it should be, then call `update_task` with `element_selector` and `no_browser_reason`. The pin moves to the centre of the matched element. Several matches move nothing.
 

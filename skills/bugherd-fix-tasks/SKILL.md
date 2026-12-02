@@ -1,9 +1,9 @@
 ---
-name: bugherd-fix-with-review
+name: bugherd-fix-tasks
 description: Take BugHerd feedback through to a code fix with a human approving each step, from triage and a proposed fix to the code change, pull request and sign-off. Use when the user asks to fix, resolve or work through BugHerd tasks in a codebase.
 ---
 
-# Fixing BugHerd feedback with human review
+# Fixing a BugHerd task with human review
 
 The flow is: new feedback, then the agent suggests a fix, then a human approves, then the code change and pull request, then human sign-off. **Stop at each approval point.** Don't skip ahead because a fix looks obvious.
 
@@ -17,7 +17,7 @@ Agree these with the user once, and reuse them for the session:
 
 ## 1. Understand the task
 
-Call `get_task_details` and follow `bugherd-reading-tasks`. Find the element in the code from `css_selector_info.html` and the page `url`, and look at `screenshot.pinned_url` if you can view images.
+Call `get_task_details` and follow `bugherd-read-tasks`. Find the element in the code from `css_selector_info.html` and the page `url`, and look at `screenshot.pinned_url` if you can view images.
 
 If the request is unclear, contradictory or needs a decision from the client, don't guess. Suggest a clarifying comment for the user to approve, and move on to the next task.
 

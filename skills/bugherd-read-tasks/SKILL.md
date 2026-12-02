@@ -1,11 +1,11 @@
 ---
-name: bugherd-reading-tasks
+name: bugherd-read-tasks
 description: Read a BugHerd task to understand the issue, the page and element it was left on, its screenshot, attachments and discussion. Use when the user shares a BugHerd task, asks what a task is about, or before fixing, triaging or replying to one.
 ---
 
 # Reading a BugHerd task
 
-Call `get_task_details` with `project_id` and `task_id`. If the user gave you a BugHerd link, the project id and task number are in it. If they gave only a task number, find the project first (see `bugherd-basics`).
+Call `get_task_details` with `project_id` and `task_id`. `task_id` is the task number in that project, or the global task id. If the user gave you a BugHerd link, the project id and task number are in it. If they gave only a task number, find the project first (see `bugherd-projects`).
 
 ## What the task tells you
 
@@ -35,7 +35,7 @@ The element's `html` snippet is usually the fastest route. Search the codebase f
 
 ## Reading many tasks
 
-`list_tasks` returns a page of tasks with the same fields as `get_task_details`, minus comments and logs. For a quick scan, pass `view: "compact"` and add `fields` such as `description` only as needed. Call `get_task_details` for the tasks you need to act on.
+`list_tasks` returns a compact page: task number, title, status, priority, assignees, due date, type, the page `url`, and `view_in_bugherd_url`. Add `fields` such as `description` when a scan needs them. Pass `view: "full"` for the screenshot, element, browser and attachments. Call `get_task_details` for comments, logs, and any task you are about to fix, triage or reply to.
 
 ## Notes
 

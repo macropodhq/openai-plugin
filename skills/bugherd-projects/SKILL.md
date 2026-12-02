@@ -1,9 +1,9 @@
 ---
-name: bugherd-basics
-description: Core BugHerd concepts for agents using the BugHerd MCP, and an index of the other BugHerd skills. Read this first to find the right project and understand websites, design assets, members versus clients and share links, then load the skill for the job itself. On its own it is not enough to create feedback, triage, fix or report.
+name: bugherd-projects
+description: Core BugHerd concepts for agents using the BugHerd MCP, and an index of the other BugHerd skills. Use it to find the right project and understand websites, design assets, members versus clients and share links, then load the skill for the job itself. On its own it is not enough to create a task, triage, fix or report.
 ---
 
-# BugHerd basics
+# BugHerd projects
 
 BugHerd is a visual feedback tool. People leave feedback on a live website or a design file, and each piece of feedback becomes a **task** on a project's task board.
 
@@ -13,13 +13,13 @@ It covers projects, tasks, people and share links. It does **not** cover how to 
 
 | You are about to | Load this first | It covers |
 | --- | --- | --- |
-| Create feedback or a task | `bugherd-creating-feedback` | **Required.** Pinning to an element, screenshots, batches. `create_task` alone will not pin. |
-| Understand a task someone sent you | `bugherd-reading-tasks` | The element, the screenshot, attachments, discussion |
-| Triage, assign, tag, close or reply | `bugherd-triage` | Statuses, assignees, comment visibility |
-| Fix feedback in a codebase | `bugherd-fix-with-review` | Triage to pull request, with approval at each step |
+| Create feedback or a task | `bugherd-create-tasks` | **Required.** Pinning to an element, screenshots, batches. `create_task` alone will not pin. |
+| Understand a task someone sent you | `bugherd-read-tasks` | The element, the screenshot, attachments, discussion |
+| Triage, assign, tag, close or reply | `bugherd-triage-tasks` | Statuses, assignees, comment visibility |
+| Fix feedback in a codebase | `bugherd-fix-tasks` | Triage to pull request, with approval at each step |
 | Summarise or report | `bugherd-reporting` | Standups, client updates, activity |
 
-Creating a pinned task is a multi-step flow that none of the tool descriptions state in full. If you are creating feedback and have not read `bugherd-creating-feedback`, you do not yet know how to do it.
+To pin a task, call `get_pin_script` and follow the instructions it returns. Load `bugherd-create-tasks` for the exceptions that those instructions point at.
 
 ## Projects
 
@@ -32,7 +32,7 @@ A project is one piece of client or internal work. It holds:
 
 ### Find the right project
 
-1. If the user named a project or website, call `list_projects` with `name` or `site_url` to narrow it down.
+1. If the user named a project or website, call `list_projects` with `name` or `url` to narrow it down.
 2. Otherwise call `list_projects` with no filters and ask the user which one, unless only one fits.
 3. Call `get_project_details` with the chosen `project_id` to get its websites, assets and statuses.
 
@@ -44,7 +44,7 @@ Pass `project_id` as a string, such as `"12345"`. When a page URL is involved, m
 
 ## Tasks
 
-- `task_id` is the task's number within its project, the number people see in BugHerd. Update tools also accept the global task `id`.
+- `task_id` is the task's number within its project, the number people see in BugHerd. `get_task_details`, `add_comment` and the update tools also accept the global task `id`.
 - `status.name` is the board column the task is in. A task with no column is in **Feedback**, the inbox of new, untriaged feedback. Archived and closed tasks are off the board.
 - `priority` is one of `not set`, `critical`, `important`, `normal`, `minor`. Tools that set it call it `severity`.
 - `type` tells you how the task is anchored: `pinned comment` (pinned to an element), `text change`, `page feedback` (a page but no element), `screen recording` or `general`.
@@ -82,4 +82,4 @@ Share links let people without accounts in, so only send them to people the user
 - Read before you write: check the project's statuses, tags and people before setting them.
 - Use exact status and tag names from the project. Ask if you're not sure which one the user means.
 - Confirm with the user before changing many tasks at once, removing people or changing project settings.
-- Comments can be visible to clients. See `bugherd-triage` before writing one.
+- Comments can be visible to clients. See `bugherd-triage-tasks` before writing one.

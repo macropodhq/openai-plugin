@@ -1,9 +1,9 @@
 ---
-name: bugherd-triage
+name: bugherd-triage-tasks
 description: Review and organise BugHerd feedback by changing status, assigning people, tagging, commenting and flagging what needs a human. Use when the user asks to triage, sort, assign, tag, prioritise, close or follow up on BugHerd tasks, or to reply on a task.
 ---
 
-# Triaging BugHerd feedback
+# Triaging BugHerd tasks
 
 The agent takes the first pass; people make the calls that matter. Suggest, then act once the user agrees, unless they've told you to go ahead.
 
@@ -16,7 +16,7 @@ The agent takes the first pass; people make the calls that matter. Suggest, then
 
 ## 2. Assess each task
 
-Read anything unclear in full (see `bugherd-reading-tasks`). For each task, work out:
+Read anything unclear in full (see `bugherd-read-tasks`). For each task, work out:
 
 - **What it is**: bug, content change, design change, question or duplicate.
 - **How urgent**: map to severity `critical`, `important`, `normal` or `minor`.
