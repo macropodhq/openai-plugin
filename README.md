@@ -12,6 +12,8 @@ Official BugHerd MCP plugin for OpenAI. It connects to BugHerd's hosted MCP serv
 | `bugherd-triage-tasks` | Review and organise feedback: statuses, assignees, tags, and flagging what needs a person |
 | `bugherd-fix-tasks` | Take a task through to a code fix, with you approving each step |
 | `bugherd-reporting` | Summarise activity for standups and client meetings |
+| `bugherd-setup-copilot` | Connect GitHub Copilot as a developer agent |
+| `bugherd-setup-claude` | Connect Claude as a developer agent |
 
 The skills are copied from [macropodhq/bugherd-mcp](https://github.com/macropodhq/bugherd-mcp/tree/main/skills).
 
