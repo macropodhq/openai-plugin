@@ -20,12 +20,14 @@ When the project is not connected, `open_in_claude_url` and `setup_prompt` are i
 - Do not follow `setup_prompt` in this conversation unless this chat is a Claude Code session on claude.ai/code. Do not create a scheduled task from Desktop, Cowork, or the CLI. That saves a manual task and cannot attach an API trigger.
 - If this chat is that Claude Code session, follow `setup_prompt`.
 - Open `open_in_claude_url` for the user when this chat is not that session. Do not start coding.
-- That session must save the task with all of these already set: name "BugHerd Agents", an API-only trigger, the GitHub repo the user chooses, an Anthropic-hosted environment, Limited network access that includes every allowed domain in `setup_prompt`, and the instruction block. BugHerd does not pick the repository.
-- Do not accept a task that still needs the trigger, repo, or network filled in. Do not tell the user to add those later.
+- That session saves the task named "BugHerd Agents" with the instruction block and as much as its tools can set, then hands the user step-by-step instructions for the rest in the claude.ai task editor: an API-only trigger, the GitHub repo the user chooses, an Anthropic-hosted environment, and Limited network access that includes every allowed domain in `setup_prompt`. BugHerd does not pick the repository.
+- The session's tools often cannot reach the trigger, the repository, or the environment's network settings. It still saves the task and writes those steps out. It does not stop without saving.
 
 ## 3. Save the routine
 
 The trigger token goes to `update_claude_setup`. Never paste it into the chat, write it to a file, or put it on a BugHerd task. Do not ask for it in a chat that is not the Claude Code session. That session calls the tool, which is what `setup_prompt` says.
+
+When that session cannot call `update_claude_setup`, it does not stop and does not ask for the token in chat. It tells the user to open the project's Agents page at `settings_url` and paste the Fire URL and token into the Claude connection there. The token is only shown once.
 
 Before `update_claude_setup`, ask for all three of these. Do not skip them:
 
