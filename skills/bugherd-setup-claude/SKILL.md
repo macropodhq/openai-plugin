@@ -13,21 +13,28 @@ Call `get_claude_setup`. Pass `project_id` when the user named a project. If the
 
 Organisation-wide setup needs permission to edit the organisation. A project member passes `project_id` for a project they manage.
 
-## 2. Open the setup prompt
+## 2. Open Claude Code
 
-When the project is not connected, `setup_prompt` and `open_in_claude_url` are in the response.
+When the project is not connected, `open_in_claude_url` and `setup_prompt` are in the response. The URL is the same handoff the BugHerd UI uses. It opens a Claude Code session whose first message is `setup_prompt`.
 
-- If you are Claude, follow `setup_prompt` in this conversation. Do not start coding.
-- Otherwise, open `open_in_claude_url`, or give the user `setup_prompt` to paste into a new Claude session.
-
-The prompt asks which GitHub repository the project uses and creates an API-only scheduled task. BugHerd does not pick the repository.
+- Do not follow `setup_prompt` in this conversation unless this chat is a Claude Code session on claude.ai/code. Do not create a scheduled task from Desktop, Cowork, or the CLI. That saves a manual task and cannot attach an API trigger.
+- If this chat is that Claude Code session, follow `setup_prompt`.
+- Open `open_in_claude_url` for the user when this chat is not that session. Do not start coding.
+- That session must save the task with all of these already set: name "BugHerd Agents", an API-only trigger, the GitHub repo the user chooses, an Anthropic-hosted environment, Limited network access that includes every allowed domain in `setup_prompt`, and the instruction block. BugHerd does not pick the repository.
+- Do not accept a task that still needs the trigger, repo, or network filled in. Do not tell the user to add those later.
 
 ## 3. Save the routine
 
-Ask the user for the Fire URL and the trigger token. Pass them only to `update_claude_setup` with `project_id`. Do not repeat the token, write it to a file, or put it on a BugHerd task.
+The trigger token goes to `update_claude_setup`. Never paste it into the chat, write it to a file, or put it on a BugHerd task. Do not ask for it in a chat that is not the Claude Code session. That session calls the tool, which is what `setup_prompt` says.
 
-Optional fields match the project screen: `instructions`, `assignment_enabled`, `mention_enabled`, `enabled`, and `post_complete_column_id` from `review_columns`. Leave the column unset to keep the task where it is.
+Before `update_claude_setup`, ask for all three of these. Do not skip them:
+
+- Project instructions. Pass `instructions`. Pass an empty string when the user wants none.
+- The review column. Offer `review_columns` by name. Pass the chosen id as `post_complete_column_id`. Omit that field only when the user wants the task left in the current column.
+- The Developer agent name. The default is Developer, which the project mentions as @developer. Pass `developer_name`. This is the project handle, not the organisation agent handle.
+
+Pass `project_id`, `trigger_url`, and `trigger_token` on that same call. Pass the token only as `trigger_token`. Assignment and mention stay on unless the user turns them off with `assignment_enabled` or `mention_enabled`.
 
 A second call for the same project updates that connection and does not create another agent. Pass `agent_id` when the project has more than one Claude connection. Omit `trigger_token` to keep the stored token. Changing the URL needs a new token.
 
-Tell the user the agent's `handle`. They assign work by assigning that agent or mentioning `@handle` on a task.
+After the call, read `developer_agent.handle` from the response. Tell the user to assign that agent or mention `@handle` on a task. Do not tell them to use the organisation agent handle.
